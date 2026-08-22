@@ -138,32 +138,29 @@ bot.onText(/\/confirm/, async (msg) => {
     );
   }
 });
-
-// ====== модерация — публикация лота после подтверждения оплаты ======
 bot.onText(/\/approve_(\d+)/, async (msg, match) => {
-  if (String(msg.chat.id) !== String(ADMIN_CHAT_ID)) return; // только организатор
+  if (String(msg.chat.id) !== String(ADMIN)) return;
+  if (!match) return;
   const lotId = parseInt(match[1], 10);
   const lot = lots.find((l) => l.id === lotId);
   if (!lot) {
     bot.sendMessage(msg.chat.id, "Лот не найден.");
     return;
   }
-  lot.endsAt = Date.now() + 24 * 60 * 60 * 1000; // таймер стартует с момента публикации
+  lot.endsAt = Date.now() + 24 * 60 * 60 * 1000;
   if (CHANNEL_ID) {
-    await bot.sendMessage(CHANNEL_ID, fmtLot(lot), {
-      parse_mode: "HTML",
-      reply_markup: bidKeyboard(lot.id),
-    });
+    await bot.sendMessage(CHANNEL_ID, fmtLot(lot), { parse_mode: "HTML" });
   }
-  bot.sendMessage(msg.chat.id, `Лот #${lotId} опубликован.`);
-  bot.sendMessage(lot.sellerChatId, `Твой лот #${lotId} опубликован и торги начались! 🔨`);
 });
 
-// ====== обработка ставок ======
-bot.on("callback_query", async (query) => {
-  const [, lotIdStr, amountStr] = query.data.split("_");
-  const lot = lots.find((l) => l.id === parseInt(lotIdStr, 10));
-  if (!lot) return bot.answerCallbackQuery(query.id, { text: "Лот не найден" });
+    
+  
+
+
+
+  
+  
+  
   if (lot.endsAt < Date.now()) return bot.answerCallbackQuery(query.id, { text: "Торги завершены" });
 
   const amount = parseInt(amountStr, 10);
