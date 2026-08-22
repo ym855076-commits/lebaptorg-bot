@@ -157,27 +157,49 @@ bot.onText(/\/approve_(\d+)/, async (msg, match) => {
   
 
 
-
+bot.on('callback_query', async (query) => {
+  const data = query.data;
+  if (!data || !data.startsWith('bid_')) return;
   
+  const lotId = parseInt(data.replace('bid_', ''), 10);
+  const lot = lots.find((l) => l.id === lotId);
   
+  if (!lot) {
+    await bot.answerCallbackQuery(query.id, { text: "Лот не найден." });
+    return;
+  }
   
-  if (lot.endsAt < Date.now()) return bot.answerCallbackQuery(query.id, { text: "Торги завершены" });
-
-  const amount = parseInt(amountStr, 10);
-  lot.price += amount;
-  lot.bids.push({ userId: query.from.id, name: query.from.first_name, amount, at: Date.now() });
-
+  if (lot.endsAt < Date.now()) {
+    await bot.answerCallbackQuery(query.id, { text: "Торги завершены." });
+    return;
+  }
+  
+  lot.price += 10;
+  lot.bids.push({ userId: query.from.id, name: query.from.first_name, amount: 10, at: Date.now() });
+  
   await bot.answerCallbackQuery(query.id, { text: `Ставка принята: ${lot.price} манат` });
+  
   try {
     await bot.editMessageText(fmtLot(lot), {
       chat_id: query.message.chat.id,
       message_id: query.message.message_id,
       parse_mode: "HTML",
-      reply_markup: bidKeyboard(lot.id),
+      reply_markup: query.message.reply_markup
     });
   } catch (e) {
-    // сообщение могло не измениться — игнорируем
+    // Игнорируем ошибку, если текст не изменился
   }
+});
+
+
+  
+  
+    
+      
+      
+    
+  
+    
 });
 
 // ====== завершение аукционов по таймеру ======
