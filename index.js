@@ -140,9 +140,9 @@ bot.onText(/\/confirm/, async (msg) => {
 });
 
 // ====== модерация — публикация лота после подтверждения оплаты ======
-bot.onText(/\/approve_(\d+)/, async (msg) => {
+bot.onText(/\/approve_(\d+)/, async (msg, match) => {
   if (String(msg.chat.id) !== String(ADMIN_CHAT_ID)) return; // только организатор
-  const lotId = parseInt(msg.match[1], 10);
+  const lotId = parseInt(match[1], 10);
   const lot = lots.find((l) => l.id === lotId);
   if (!lot) {
     bot.sendMessage(msg.chat.id, "Лот не найден.");
